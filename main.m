@@ -1,10 +1,11 @@
-function main(mode)
-% MAIN Punto de entrada principal del Simulador Epidemiologico SIR/SEIR.
+function main(mode, varargin)
+% MAIN Punto de entrada principal del Simulador Epidemiologico SIR/SEIR (v1.0-release).
 %
 % Sintaxis:
-%   main()       - Inicia la interfaz grafica interactiva (GUI).
-%   main('cli')  - Ejecuta una corrida demostrativa completa por consola.
-%   main('test') - Ejecuta la bateria completa de pruebas QA.
+%   main()                  - Inicia la interfaz grafica interactiva (GUI).
+%   main('gui', ...)        - Inicia la GUI pasando parametros opcionales.
+%   main('cli')             - Ejecuta una corrida demostrativa completa por consola.
+%   main('test')            - Ejecuta la bateria completa de pruebas QA.
 %
 % Autor: Yourdyy Yossimar Huayhua Hillpa
 % Asignatura: Metodos Numericos (UNSA - EPIS)
@@ -26,8 +27,8 @@ function main(mode)
 
     switch lower(mode)
         case 'gui'
-            fprintf('[INFO] Lanzando interfaz grafica uifigure...\n');
-            epidemic_simulator_app();
+            fprintf('[INFO] Lanzando interfaz grafica uifigure (v1.0)...\n');
+            epidemic_simulator_app(varargin{:});
         case 'cli'
             fprintf('[INFO] Ejecutando pipeline en modo CLI...\n');
             run_cli_pipeline(root_dir);

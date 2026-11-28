@@ -1,0 +1,15 @@
+# MATLAB autosave y temporales
+*.asv
+*.m~
+*.mex*
+slprj/
+
+# Sistema operativo y editores
+.DS_Store
+Thumbs.db
+*~
+*.swp
+
+# Resultados temporales de pruebas
+tests/qa_results.mat
+tests/qa_summary.txt

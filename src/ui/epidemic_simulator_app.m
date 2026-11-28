@@ -327,18 +327,40 @@ function callback_run(app)
     app.lbl_peak_I.Text = sprintf('Pico I(t): %.1f ind.', max_I);
     app.lbl_peak_t.Text = sprintf('Dia del Pico: %.2f d', t_peak);
     app.lbl_conserv.Text = sprintf('Conservacion: |err| = %.2e', conserv_err);
+
+    % Calculo de RMSE clinico
+    if ~isempty(app.data.t_raw)
+        valid = ~isnan(app.data.I_raw);
+        if any(valid)
+            t_obs = app.data.t_raw(valid);
+            I_obs = app.data.I_raw(valid);
+            I_sim_at_obs = zeros(size(t_obs));
+            for io = 1:length(t_obs)
+                [~, min_idx] = min(abs(t_sim - t_obs(io)));
+                I_sim_at_obs(io) = I_curve(min_idx);
+            end
+            rmse_val = sqrt(mean((I_sim_at_obs - I_obs).^2));
+            app.lbl_rmse.Text = sprintf('RMSE Clinico: %.2f', rmse_val);
+        end
+    end
+
     app.lbl_status.Text = 'Estado: Simulacion completada con exito.';
 end
 
 function callback_export(app)
-    % BUG-02 en Beta v0.9: Exportacion basica a consola/archivo local
+    % BUG-02 en Beta v0.9: Exportacion basica a archivo temporal
     if isempty(app.sim.t)
         disp('Aviso [v0.9-beta]: Ejecute primero una simulacion antes de exportar.');
         return;
     end
     out_file = fullfile(tempdir, 'simulacion_rk4_beta.csv');
-    T_out = table(app.sim.t, app.sim.Y(:, 1), app.sim.Y(:, 2), app.sim.Y(:, 3), ...
-                  'VariableNames', {'Tiempo', 'S', 'I', 'R'});
+    if size(app.sim.Y, 2) == 4
+        T_out = table(app.sim.t, app.sim.Y(:, 1), app.sim.Y(:, 2), app.sim.Y(:, 3), app.sim.Y(:, 4), ...
+                      'VariableNames', {'Tiempo', 'S', 'E', 'I', 'R'});
+    else
+        T_out = table(app.sim.t, app.sim.Y(:, 1), app.sim.Y(:, 2), app.sim.Y(:, 3), ...
+                      'VariableNames', {'Tiempo', 'S', 'I', 'R'});
+    end
     writetable(T_out, out_file);
     app.lbl_status.Text = sprintf('Exportado temporal: %s', out_file);
 end

@@ -21,6 +21,10 @@ function dydt = sir_ode(t, y, params)
 % Salida:
 %   dydt   - Vector columna de derivadas [dS/dt; dI/dt; dR/dt].
 %
+% Complejidad algoritmica:
+%   - Tiempo: O(1) operaciones elementales por evaluacion temporal.
+%   - Espacio: O(1) memoria auxiliar.
+%
 % Autor: Yourdyy Yossimar Huayhua Hillpa
 % Asignatura: Metodos Numericos (UNSA - EPIS)
 

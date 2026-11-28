@@ -23,6 +23,10 @@ function dydt = seir_ode(t, y, params)
 % Salida:
 %   dydt   - Vector columna de derivadas [dS/dt; dE/dt; dI/dt; dR/dt].
 %
+% Complejidad algoritmica:
+%   - Tiempo: O(1) operaciones elementales por evaluacion temporal.
+%   - Espacio: O(1) memoria auxiliar.
+%
 % Autor: Yourdyy Yossimar Huayhua Hillpa
 % Asignatura: Metodos Numericos (UNSA - EPIS)
 
@@ -38,7 +42,7 @@ function dydt = seir_ode(t, y, params)
         beta_eff = params.beta;
     end
 
-    infection_rate  = (beta_eff * S * I) / N;
+    infection_rate   = (beta_eff * S * I) / N;
     progression_rate = params.sigma * E;
     recovery_rate    = params.gamma * I;
 

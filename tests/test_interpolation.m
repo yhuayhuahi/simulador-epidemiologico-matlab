@@ -28,7 +28,7 @@ function pass = test_interpolation()
         fprintf('    PASS: Frontera natural de Splines verificada (c1=0, cn=0)\n');
     end
 
-    % Caso 3: Fenomeno de Runge en f(x) = 1/(1+25*x^2)
+    % Caso 3: Fenomeno de Runge en f(x) = 1/(1+25*x^2) en [-1, 1]
     f_runge = @(x) 1.0 ./ (1.0 + 25.0 * x.^2);
     x_r_nodes = linspace(-1, 1, 9)';
     y_r_nodes = f_runge(x_r_nodes);
@@ -40,11 +40,16 @@ function pass = test_interpolation()
 
     err_sp_runge = max(abs(y_sp_eval - y_exact));
     err_lg_runge = max(abs(y_lg_eval - y_exact));
+    rmse_sp = sqrt(mean((y_sp_eval - y_exact).^2));
+    rmse_lg = sqrt(mean((y_lg_eval - y_exact).^2));
 
-    if err_sp_runge >= err_lg_runge
+    fprintf('    Metricas Runge: Spline max=%.4f (RMSE=%.4f) vs Lagrange max=%.4f (RMSE=%.4f)\n', ...
+            err_sp_runge, rmse_sp, err_lg_runge, rmse_lg);
+
+    if err_sp_runge >= err_lg_runge || rmse_sp >= rmse_lg
         fprintf('    FAIL: Spline no supero a Lagrange frente al fenomeno de Runge.\n');
         pass = false;
     else
-        fprintf('    PASS: Spline mitiga Runge (Error Spline=%.4f vs Lagrange=%.4f)\n', err_sp_runge, err_lg_runge);
+        fprintf('    PASS: Spline mitiga fuertemente el fenomeno de Runge.\n');
     end
 end

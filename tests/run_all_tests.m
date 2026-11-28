@@ -1,6 +1,7 @@
 function all_passed = run_all_tests()
 % RUN_ALL_TESTS Ejecutor maestro de la bateria de pruebas QA.
-% Retorna true si todas las pruebas pasan exitosamente.
+% Retorna true si todas las pruebas pasan exitosamente y exporta
+% qa_summary.txt y qa_results.mat en la carpeta tests/.
 
     root_dir = fileparts(fileparts(mfilename('fullpath')));
     addpath(fullfile(root_dir, 'src', 'numerics'));
@@ -10,7 +11,7 @@ function all_passed = run_all_tests()
     test_list = {
         @test_linear_systems, 'Sistemas Lineales (Gauss / LU / Hilbert)'; ...
         @test_interpolation,  'Interpolacion (Splines / Lagrange / Runge)'; ...
-        @test_rk4_convergence,'Convergencia RK4 O(h^4) / Cauchy'; ...
+        @test_rk4_convergence,'Convergencia RK4 O(h^4) / Cauchy / SEIR'; ...
         @test_edge_cases,     'Casos Limite y Validaciones de Entrada'; ...
         @test_end_to_end,     'Pipeline End-to-End Dataset Clinico BMJ'
     };
@@ -51,7 +52,7 @@ function all_passed = run_all_tests()
 
     total_elapsed = toc(total_timer);
 
-    % Reporte de resultados
+    % Reporte por consola
     fprintf('=================================================================\n');
     fprintf('  RESUMEN DE RESULTADOS DE ASEGURAMIENTO DE CALIDAD (QA)\n');
     fprintf('=================================================================\n');
@@ -75,4 +76,29 @@ function all_passed = run_all_tests()
         fprintf('  ESTADO FINAL: HUBO FALLOS EN LA SUITE DE PRUEBAS\n');
     end
     fprintf('=================================================================\n\n');
+
+    % Guardar resumen en archivo de texto tests/qa_summary.txt
+    summary_file = fullfile(root_dir, 'tests', 'qa_summary.txt');
+    fid = fopen(summary_file, 'w');
+    if fid ~= -1
+        fprintf(fid, "REPORTE DE ASEGURAMIENTO DE LA CALIDAD (QA)\n");
+        fprintf(fid, "Fecha: %s\n", datestr(now));
+        fprintf(fid, "Version: v0.9-beta\n\n");
+        for i = 1:num_tests
+            st = 'FAILED';
+            if results{i, 2}, st = 'PASSED'; end
+            fprintf(fid, "%-40s | %-8s | %6.3f s\n", results{i, 1}, st, results{i, 3});
+        end
+        fprintf(fid, "\nTiempo total: %.3f s\n", total_elapsed);
+        if all_passed
+            fprintf(fid, "Estado final: 100%% PASSED\n");
+        else
+            fprintf(fid, "Estado final: FAILED\n");
+        end
+        fclose(fid);
+    end
+
+    % Guardar variables en tests/qa_results.mat
+    mat_file = fullfile(root_dir, 'tests', 'qa_results.mat');
+    save(mat_file, 'results', 'total_elapsed', 'all_passed');
 end

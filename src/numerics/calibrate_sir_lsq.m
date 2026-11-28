@@ -25,6 +25,11 @@ function [beta_est, gamma_est, R0_est, stats] = calibrate_sir_lsq(t_vec, I_vec, 
 %               .cond_number    - Numero de condicion de las ecuaciones normales
 %               .method_used    - Metodo de resolucion empleado
 %
+% Complejidad algoritmica:
+%   - Ensamble de derivadas numericas centradas: O(M)
+%   - Resolucion del sistema de ecuaciones normales: O(p^3) con p=2
+%   - Complejidad total: O(M) operaciones de punto flotante.
+%
 % Autor: Yourdyy Yossimar Huayhua Hillpa
 % Asignatura: Metodos Numericos (UNSA - EPIS)
 
@@ -101,7 +106,7 @@ function [beta_est, gamma_est, R0_est, stats] = calibrate_sir_lsq(t_vec, I_vec, 
         gamma_est = theta(2);
     else
         % Estimacion robusta cuando R_vec es desconocido o no acumulativo
-        % Optimizacion por busqueda unidimensional de gamma con solucion LSQ para beta
+        % Optimizacion por busqueda de gamma con solucion LSQ para beta
         gamma_grid = 0.30:0.005:0.65;
         best_res = Inf;
         best_beta = 1.66;
@@ -121,7 +126,11 @@ function [beta_est, gamma_est, R0_est, stats] = calibrate_sir_lsq(t_vec, I_vec, 
             A_scal = phi_cand' * phi_cand;
             b_scal = phi_cand' * rhs_cand;
             if A_scal > 1e-12
-                [b_cand, ~, ~] = gauss_elim_pivot(A_scal, b_scal);
+                if strcmpi(method, 'lu')
+                    b_cand = lu_factorization(A_scal, b_scal);
+                else
+                    [b_cand, ~, ~] = gauss_elim_pivot(A_scal, b_scal);
+                end
                 if b_cand > 0
                     res = norm(rhs_cand - b_cand * phi_cand);
                     if res < best_res
@@ -137,7 +146,9 @@ function [beta_est, gamma_est, R0_est, stats] = calibrate_sir_lsq(t_vec, I_vec, 
         beta_est  = best_beta;
         gamma_est = best_gamma;
         A = best_A;
-        Phi = [(S_cand.*I_vec)/N, -I_vec];
+        S_opt = N - I_vec - best_gamma * J_vec;
+        S_opt(S_opt < 0) = 0;
+        Phi = [(S_opt .* I_vec) / N, -I_vec];
         y_rhs = dI_dt;
     end
 

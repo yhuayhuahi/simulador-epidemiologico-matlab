@@ -22,7 +22,7 @@ simulador-epidemiologico/
 └── tests/           # Pruebas unitarias, convergencia, integración y edge cases
 ```
 
-## Estado del Proyecto (Fase 1)
+## Estado del Proyecto
 - [x] Estructura del repositorio y datasets de validación (`data/`).
-- [ ] Núcleo numérico puro, pruebas QA y GUI Beta (`v0.9-beta`).
+- [x] Núcleo numérico puro, pruebas QA y GUI Beta (`v0.9-beta`).
 - [ ] GUI v1.0, figuras científicas y release final (`v1.0-release`).

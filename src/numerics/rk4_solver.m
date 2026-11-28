@@ -31,9 +31,16 @@ function [t_grid, Y_grid] = rk4_solver(ode_func, t_span, y0, h)
         error('rk4_solver:InvalidTimeSpan', 't_span debe ser un vector [t0, tf] con tf > t0.');
     end
 
+    y0 = y0(:); % Asegurar vector columna
+    if any(y0 < 0)
+        error('rk4_solver:NegativePopulation', 'Las condiciones iniciales de poblacion no pueden ser negativas.');
+    end
+    if sum(y0) <= 0
+        error('rk4_solver:ZeroPopulation', 'La suma total de la poblacion inicial debe ser estrictamente positiva.');
+    end
+
     t0 = t_span(1);
     tf = t_span(2);
-    y0 = y0(:); % Asegurar vector columna
     d = length(y0);
 
     % Construccion de la malla temporal

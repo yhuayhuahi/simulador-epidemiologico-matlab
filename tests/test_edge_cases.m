@@ -12,6 +12,13 @@ function pass = test_edge_cases()
             h_error_caught = true;
         end
     end
+    try
+        rk4_solver(@(t, y) -y, [0, 1], 1.0, 0);
+    catch ME
+        if strcmp(ME.identifier, 'rk4_solver:InvalidStepSize')
+            h_error_caught = h_error_caught && true;
+        end
+    end
     if ~h_error_caught
         fprintf('    FAIL: No se capturo excepcion ante h <= 0.\n');
         pass = false;
@@ -35,7 +42,23 @@ function pass = test_edge_cases()
         fprintf('    PASS: Validacion de t_span invalido correcta.\n');
     end
 
-    % Caso 3: Spline con menos de 2 nodos
+    % Caso 3: Poblaciones iniciales negativas en RK4
+    neg_pop_caught = false;
+    try
+        rk4_solver(@(t, y) -y, [0, 1], [-10; 5; 0], 0.1);
+    catch ME
+        if strcmp(ME.identifier, 'rk4_solver:NegativePopulation')
+            neg_pop_caught = true;
+        end
+    end
+    if ~neg_pop_caught
+        fprintf('    FAIL: No se capturo excepcion ante poblacion inicial negativa.\n');
+        pass = false;
+    else
+        fprintf('    PASS: Validacion de poblacion inicial negativa correcta.\n');
+    end
+
+    % Caso 4: Spline con menos de 2 nodos
     spline_nodes_caught = false;
     try
         cubic_spline_interp([1], [2], [1]);
@@ -49,5 +72,15 @@ function pass = test_edge_cases()
         pass = false;
     else
         fprintf('    PASS: Validacion de nodos minimos en Splines correcta.\n');
+    end
+
+    % Caso 5: Matriz singular en gauss_elim_pivot
+    A_sing = [1 2; 2 4];
+    [~, ~, is_sing] = gauss_elim_pivot(A_sing, [1; 2]);
+    if ~is_sing
+        fprintf('    FAIL: gauss_elim_pivot no detecto matriz 2x2 singular.\n');
+        pass = false;
+    else
+        fprintf('    PASS: gauss_elim_pivot detecto correctamente matriz singular.\n');
     end
 end

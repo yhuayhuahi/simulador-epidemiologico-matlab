@@ -78,12 +78,20 @@ function [x, L, U, P] = lu_factorization(A, b, tol)
     % Paso 2: Sustitucion progresiva L * y = b_perm
     y = zeros(n, 1);
     for i = 1:n
-        y(i) = b_perm(i) - L(i, 1:i-1) * y(1:i-1);
+        if i == 1
+            y(i) = b_perm(i);
+        else
+            y(i) = b_perm(i) - L(i, 1:i-1) * y(1:i-1);
+        end
     end
 
     % Paso 3: Sustitucion regresiva U * x = y
     x = zeros(n, 1);
     for i = n:-1:1
-        x(i) = (y(i) - U(i, i+1:n) * x(i+1:n)) / U(i, i);
+        if i == n
+            x(i) = y(i) / U(i, i);
+        else
+            x(i) = (y(i) - U(i, i+1:n) * x(i+1:n)) / U(i, i);
+        end
     end
 end
